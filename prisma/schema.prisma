@@ -1,0 +1,50 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// --- Tabel Pengaturan Organizer ---
+model OrganizerSettings {
+  id              Int            @id @default(autoincrement())
+  workDayStart    String         @default("09:00")
+  workDayEnd      String         @default("17:00")
+  meetingDuration Int            @default(30)
+  bufferTime      Int            @default(10)
+  minNotice       Int            @default(60)
+  timeZone        String         @default("Asia/Jakarta")
+  
+  blackoutDates   BlackoutDate[]
+}
+
+// --- Tabel Tanggal Merah ---
+model BlackoutDate {
+  id          Int               @id @default(autoincrement())
+  date        DateTime
+  reason      String?
+  settingsId  Int
+  settings    OrganizerSettings @relation(fields: [settingsId], references: [id])
+}
+
+// --- Tabel Booking Tamu ---
+model Booking {
+  id           Int      @id @default(autoincrement())
+  inviteeName  String
+  inviteeEmail String
+  inviteePhone String?
+  startTime    DateTime
+  endTime      DateTime
+  status       String   @default("CONFIRMED")
+  createdAt    DateTime @default(now())
+  
+  @@index([startTime, endTime])
+}
